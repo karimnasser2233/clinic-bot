@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero">
+  <h1>{{ clinic.name }}</h1>
+  <p>عيادة أسنان — احجز ميعادك أونلاين في دقيقة، من غير مكالمة.</p>
+  <a class="btn" href="/book">احجز ميعاد 🗓️</a>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2>خدماتنا وأسعارنا</h2>
+    <div class="grid">
+      {% for s in services %}
+      <div class="svc">
+        <div><b>{{ s.name }}</b></div>
+        <div class="dur">{{ s.duration_min }} دقيقة</div>
+        <div class="price">{{ s.price_egp }} جنيه</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>الدكاترة</h2>
+    {% for d in doctors %}
+    <p><b>{{ d.name }}</b> — {{ d.specialty }}</p>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>مواعيد العمل</h2>
+    {% for day, h in hours %}
+    <p>{{ day }}: {{ h }}</p>
+    {% endfor %}
+  </div>
+  {% if clinic.google_review_link and "REPLACE" not in clinic.google_review_link %}
+  <div class="card"><a href="{{ clinic.google_review_link }}" target="_blank">قيّمنا على جوجل ⭐</a></div>
+  {% endif %}
+</div>
+<footer>الحجز من الموقع أو من واتساب — نفس النظام، نفس المواعيد.</footer>
+{% endblock %}

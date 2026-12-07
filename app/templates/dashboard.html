@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}لوحة العيادة{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>لوحة العيادة 📋</h1>
+  <p class="muted">حجوزات النهاردة، واللي جاي، والملغي، والمحادثات اللي محتاجة تدخل بشري، وآخر التقييمات.</p>
+  <div id="msg"></div>
+  <div id="dash"><p class="muted">بحمّل البيانات...</p></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var token = new URLSearchParams(location.search).get("token") || "";
+async function load() {
+  var box = document.getElementById("dash");
+  var resp = await fetch("/api/dashboard?token=" + encodeURIComponent(token));
+  if (!resp.ok) {
+    box.innerHTML = '<div class="err">ممنوع — افتح اللوحة بلينك فيه التوكن الصح (?token=...). لو التوكن مش متظبط، حط ADMIN_TOKEN في ملف .env.</div>';
+    return;
+  }
+  var d = await resp.json();
+  function rows(list, cols) {
+    if (!list.length) return "<p class='muted'>مفيش.</p>";
+    var h = "<table><tr>" + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr>";
+    list.forEach(function (r) {
+      h += "<tr>" + cols.map(function (c) { return "<td>" + (r[c[0]] || "") + "</td>"; }).join("") + "</tr>";
+    });
+    return h + "</table>";
+  }
+  box.innerHTML =
+    "<div class='card'><h2>حجوزات النهاردة (" + d.today.length + ")</h2>" +
+    rows(d.today, [["starts_at", "الميعاد"], ["service", "الخدمة"], ["doctor", "الدكتور"], ["patient_name", "المريض"], ["phone", "الموبايل"], ["status", "الحالة"], ["source", "القناة"]]) + "</div>" +
+    "<div class='card'><h2>اللي جاي</h2>" +
+    rows(d.upcoming, [["starts_at", "الميعاد"], ["service", "الخدمة"], ["doctor", "الدكتور"], ["patient_name", "المريض"], ["source", "القناة"]]) + "</div>" +
+    "<div class='card'><h2>ملغي</h2>" +
+    rows(d.cancelled, [["starts_at", "الميعاد"], ["service", "الخدمة"], ["patient_name", "المريض"], ["cancel_reason", "السبب"]]) + "</div>" +
+    "<div class='card'><h2>محتاج تدخل بشري (" + d.needs_human.length + ")</h2>" +
+    rows(d.needs_human, [["patient", "المريض"], ["channel", "القناة"], ["status", "الحالة"], ["last_message", "آخر رسالة"]]) + "</div>" +
+    "<div class='card'><h2>آخر التقييمات</h2>" +
+    rows(d.reviews, [["rating", "التقييم"], ["patient", "المريض"], ["comment", "تعليق"], ["date", "التاريخ"]]) + "</div>";
+}
+load();
+</script>
+{% endblock %}

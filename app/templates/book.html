@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}احجز ميعاد — {{ clinic.name }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>احجز ميعاد 🗓️</h1>
+  <p class="muted">{{ clinic.name }} — اختار الخدمة والدكتور واليوم والوقت.</p>
+
+  <div id="msg"></div>
+
+  <div class="card">
+    <h2>1 — الخدمة</h2>
+    <div class="grid" id="services">
+      {% for s in services %}
+      <div class="svc" data-id="{{ s.id }}" data-price="{{ s.price_egp }}">
+        <div><b>{{ s.name }}</b></div>
+        <div class="dur">{{ s.duration_min }} دقيقة</div>
+        <div class="price">{{ s.price_egp }} جنيه</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 — الدكتور واليوم</h2>
+    <label>الدكتور</label>
+    <select id="doctor">
+      <option value="">أي دكتور متاح</option>
+      {% for d in doctors %}
+      <option value="{{ d.id }}">{{ d.name }} — {{ d.specialty }}</option>
+      {% endfor %}
+    </select>
+    <label>اليوم</label>
+    <input type="date" id="date">
+    <p class="muted">الجمعة مغلق. تقدر تحجز لحد 14 يوم قدام.</p>
+  </div>
+
+  <div class="card">
+    <h2>3 — الوقت المتاح</h2>
+    <div class="slots" id="slots"><p class="muted">اختار الخدمة واليوم الأول.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>4 — بياناتك</h2>
+    <label>الاسم</label>
+    <input id="name" placeholder="اسمك بالكامل" autocomplete="name">
+    <label>رقم الموبايل</label>
+    <input id="phone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel">
+    <p class="muted">الموبايل ده هتحتاجه لو عايز تعدل أو تلغي ميعادك بعدين.</p>
+    <button class="btn" id="confirm">أكّد الحجز</button>
+  </div>
+
+  <div id="done"></div>
+
+  <div class="card">
+    <h2>حجوزاتي — تعديل أو إلغاء</h2>
+    <label>رقم الموبايل اللي حجزت بيه</label>
+    <input id="lookup-phone" placeholder="01xxxxxxxxx" inputmode="tel">
+    <button class="btn secondary" id="lookup">عرض حجوزاتي</button>
+    <div id="mine"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var serviceId = null, doctorId = "", dateVal = "", timeVal = "";
+var svcEls = document.querySelectorAll("#services .svc");
+svcEls.forEach(function (el) {
+  el.addEventListener("click", function () {
+    svcEls.forEach(function (x) { x.classList.remove("sel"); });
+    el.classList.add("sel");
+    serviceId = el.dataset.id;
+    loadSlots();
+  });
+});
+document.getElementById("doctor").addEventListener("change", function (e) {
+  doctorId = e.target.value; loadSlots();
+});
+var dateInput = document.getElementById("date");
+var today = new Date();
+dateInput.min = today.toISOString().slice(0, 10);
+var max = new Date(); max.setDate(max.getDate() + 14);
+dateInput.max = max.toISOString().slice(0, 10);
+dateInput.addEventListener("change", function (e) { dateVal = e.target.value; loadSlots(); });
+
+function showMsg(html, cls) {
+  document.getElementById("msg").innerHTML = html ? '<div class="' + cls + '">' + html + "</div>" : "";
+}
+
+async function loadSlots() {
+  var box = document.getElementById("slots");
+  timeVal = "";
+  if (!serviceId || !dateVal) { box.innerHTML = '<p class="muted">اختار الخدمة واليوم الأول.</p>'; return; }
+  box.innerHTML = "<p class='muted'>بحمّل المواعيد...</p>";
+  var url = "/api/availability?service_id=" + serviceId + "&date=" + dateVal;
+  if (doctorId) url += "&doctor_id=" + doctorId;
+  var resp = await fetch(url);
+  var data = await resp.json();
+  if (!resp.ok) { box.innerHTML = "<p class='muted'>مفيش مواعيد في اليوم ده.</p>"; return; }
+  if (!data.free || !data.free.length) { box.innerHTML = "<p class='muted'>مفيش مواعيد متاحة في اليوم ده — جرّب يوم تاني.</p>"; return; }
+  box.innerHTML = "";
+  data.free.forEach(function (t) {
+    var b = document.createElement("button");
+    b.className = "slot"; b.type = "button"; b.textContent = t;
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".slot").forEach(function (x) { x.classList.remove("sel"); });
+      b.classList.add("sel"); timeVal = t;
+    });
+    box.appendChild(b);
+  });
+}
+
+document.getElementById("confirm").addEventListener("click", async function () {
+  var name = document.getElementById("name").value.trim();
+  var phone = document.getElementById("phone").value.trim();
+  if (!serviceId) return showMsg("اختار الخدمة الأول.", "err");
+  if (!dateVal || !timeVal) return showMsg("اختار اليوم والوقت.", "err");
+  if (!name || !phone) return showMsg("اكتب اسمك ورقم موبايلك.", "err");
+  showMsg("بحجز لك...", "ok");
+  var resp = await fetch("/api/book", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ service_id: parseInt(serviceId), doctor_id: doctorId ? parseInt(doctorId) : null,
+                           date: dateVal, time: timeVal, name: name, phone: phone }),
+  });
+  var data = await resp.json();
+  if (!resp.ok) return showMsg(data.detail || "الحجز فشل — جرب وقت تاني.", "err");
+  localStorage.setItem("clinicbot-name", name);
+  localStorage.setItem("clinicbot-phone", phone);
+  showMsg("", "");
+  document.getElementById("done").innerHTML =
+    '<div class="card ok"><h2>تم الحجز ✅</h2>' +
+    "<p><b>" + data.service + "</b> مع <b>" + data.doctor + "</b></p>" +
+    "<p>اليوم: <b>" + data.starts_at + "</b> — السعر: <b>" + data.price_egp + " جنيه</b></p>" +
+    "<p>رقم الحجز: <b>#" + data.id + "</b> — احتفظ بيه. وهنبعت لك تذكير قبل الميعاد.</p></div>";
+  document.getElementById("done").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("lookup").addEventListener("click", async function () {
+  var phone = document.getElementById("lookup-phone").value.trim();
+  var box = document.getElementById("mine");
+  if (!phone) { box.innerHTML = "<p class='muted'>اكتب رقم الموبايل.</p>"; return; }
+  var resp = await fetch("/api/my-appointments?phone=" + encodeURIComponent(phone));
+  var list = await resp.json();
+  if (!list.length) { box.innerHTML = "<p class='muted'>مفيش حجوزات جاية على الرقم ده.</p>"; return; }
+  box.innerHTML = "";
+  list.forEach(function (a) {
+    var div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = "<p><b>#" + a.id + "</b> — " + a.service + " مع " + a.doctor +
+      "<br>الميعاد: <b>" + a.starts_at + "</b> — " + a.price_egp + " جنيه</p>" +
+      '<label>تعديل لليوم</label><input type="date" class="rs-date">' +
+      '<label>الوقت الجديد</label><input type="time" class="rs-time">' +
+      '<label>سبب التعديل / الإلغاء</label><input class="rs-reason" placeholder="اختياري">' +
+      '<p><button class="btn secondary rs-btn">عدّل الميعاد</button> ' +
+      '<button class="btn secondary cx-btn">إلغاء الحجز</button></p>' +
+      '<p class="rs-msg muted"></p>';
+    div.querySelector(".rs-btn").addEventListener("click", async function () {
+      var d = div.querySelector(".rs-date").value, t = div.querySelector(".rs-time").value;
+      var reason = div.querySelector(".rs-reason").value;
+      if (!d || !t) { div.querySelector(".rs-msg").textContent = "اختار اليوم والوقت الجديد."; return; }
+      var r = await fetch("/api/reschedule", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appointment_id: a.id, phone: phone, date: d, time: t, reason: reason }) });
+      var j = await r.json();
+      div.querySelector(".rs-msg").textContent = r.ok ? ("تم التعديل ✅ — الميعاد الجديد: " + j.starts_at) : (j.detail || "فشل التعديل.");
+      if (r.ok) setTimeout(function () { document.getElementById("lookup").click(); }, 1200);
+    });
+    div.querySelector(".cx-btn").addEventListener("click", async function () {
+      if (!confirm("متأكد إنك عايز تلغي الحجز ده؟")) return;
+      var reason = div.querySelector(".rs-reason").value;
+      var r = await fetch("/api/cancel", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appointment_id: a.id, phone: phone, reason: reason }) });
+      var j = await r.json();
+      div.querySelector(".rs-msg").textContent = r.ok ? "تم الإلغاء." : (j.detail || "فشل الإلغاء.");
+      if (r.ok) setTimeout(function () { document.getElementById("lookup").click(); }, 1200);
+    });
+    box.appendChild(div);
+  });
+});
+</script>
+{% endblock %}

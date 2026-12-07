@@ -1,0 +1,27 @@
+# ClinicBot — Render Blueprint (FREE tier, no card)
+# Deploy: push to GitHub, then in Render dashboard "New +" -> "Blueprint"
+# and point it at this repo. Or create a Web Service manually from render.yaml.
+# Env vars marked sync: false MUST be set in the Render dashboard (never committed here).
+services:
+  - type: web
+    name: clinic-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: TIMEZONE
+        value: Africa/Cairo
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      # Set in the Render dashboard (Environment tab) — never in this file:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      # DATABASE_URL intentionally unset: SQLite default (sqlite:///./clinicbot.db).
+      # Free-tier note: Render's filesystem is ephemeral — the SQLite file is
+      # wiped on every redeploy/restart, so demo data is disposable by design.

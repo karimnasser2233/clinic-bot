@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ clinic.name if clinic is defined and clinic else "عيادة أسنان" }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% block content %}{% endblock %}
+
+<!-- Web chat widget: same agent as WhatsApp (channel="website") -->
+<button id="chat-fab" aria-label="محادثة مع العيادة">💬</button>
+<div id="chat-panel">
+  <div class="chat-head"><span>مساعد العيادة 💬</span><button id="chat-close" aria-label="إغلاق">✕</button></div>
+  <div id="chat-log"></div>
+  <form id="chat-form"><input id="chat-input" placeholder="اكتب رسالتك..." autocomplete="off"><button type="submit">إرسال</button></form>
+</div>
+<script>window.CLINIC_NAME = {{ (clinic.name if clinic is defined and clinic else "") | tojson }};</script>
+<script src="/static/chat.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

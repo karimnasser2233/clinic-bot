@@ -1,0 +1,78 @@
+/* ClinicBot website — mobile-first, system fonts, no external assets. */
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  background: #f6f8f7; color: #1d2b28; line-height: 1.7;
+}
+a { color: #0d7a6b; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+header.hero {
+  background: linear-gradient(135deg, #0d7a6b, #0a5c51); color: #fff;
+  padding: 32px 16px; text-align: center;
+}
+header.hero h1 { margin: 0 0 6px; font-size: 28px; }
+header.hero p { margin: 4px 0; opacity: .92; }
+.btn {
+  display: inline-block; background: #0d7a6b; color: #fff; border: none;
+  padding: 12px 28px; border-radius: 10px; font-size: 17px; cursor: pointer;
+  text-decoration: none; margin-top: 12px;
+}
+.btn.secondary { background: #eef2f1; color: #0d7a6b; border: 1px solid #cfe0dc; }
+.btn:disabled { opacity: .5; cursor: default; }
+.card {
+  background: #fff; border: 1px solid #e2e8e6; border-radius: 12px;
+  padding: 16px; margin: 12px 0;
+}
+.card h2 { margin: 0 0 8px; font-size: 19px; color: #0a5c51; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+.svc { border: 1px solid #dce6e3; border-radius: 10px; padding: 12px; cursor: pointer; }
+.svc.sel { border-color: #0d7a6b; background: #eaf6f3; }
+.svc .price { font-weight: bold; color: #0d7a6b; }
+.svc .dur { color: #5b6b67; font-size: 14px; }
+label { display: block; margin: 10px 0 4px; font-weight: bold; }
+input, select, textarea {
+  width: 100%; padding: 11px; border: 1px solid #c9d6d2; border-radius: 8px;
+  font-size: 16px; font-family: inherit; background: #fff;
+}
+.slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.slot {
+  border: 1px solid #c9d6d2; background: #fff; border-radius: 8px;
+  padding: 8px 14px; cursor: pointer; font-size: 15px;
+}
+.slot.sel { background: #0d7a6b; color: #fff; border-color: #0d7a6b; }
+.muted { color: #5b6b67; font-size: 14px; }
+.ok { background: #e7f6ec; border: 1px solid #bfe3c8; border-radius: 10px; padding: 14px; }
+.err { background: #fdecea; border: 1px solid #f5c6c0; border-radius: 10px; padding: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border-bottom: 1px solid #e2e8e6; padding: 8px 6px; text-align: right; }
+th { color: #0a5c51; }
+footer { text-align: center; color: #7a8a86; font-size: 13px; padding: 24px 0; }
+
+/* Floating chat widget */
+#chat-fab {
+  position: fixed; bottom: 18px; left: 18px; z-index: 50;
+  width: 58px; height: 58px; border-radius: 50%; border: none;
+  background: #0d7a6b; color: #fff; font-size: 26px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+#chat-panel {
+  position: fixed; bottom: 86px; left: 18px; z-index: 50; width: min(360px, calc(100vw - 36px));
+  height: 460px; max-height: calc(100vh - 120px); background: #fff;
+  border: 1px solid #dce6e3; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.2);
+  display: none; flex-direction: column; overflow: hidden;
+}
+#chat-panel.open { display: flex; }
+#chat-panel .chat-head {
+  background: #0d7a6b; color: #fff; padding: 10px 14px; font-weight: bold;
+  display: flex; justify-content: space-between; align-items: center;
+}
+#chat-panel .chat-head button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+#chat-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 85%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; font-size: 15px; }
+.msg.user { align-self: flex-start; background: #0d7a6b; color: #fff; }
+.msg.bot { align-self: flex-end; background: #eef2f1; }
+.msg.sys { align-self: center; background: #fff3cd; font-size: 13px; }
+#chat-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #e2e8e6; }
+#chat-form input { flex: 1; }
+#chat-form button { background: #0d7a6b; color: #fff; border: none; border-radius: 8px; padding: 0 16px; cursor: pointer; }
