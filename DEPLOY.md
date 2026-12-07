@@ -26,7 +26,7 @@ agent / Karim in the browser:
    (type them in the dashboard form — they are NOT in the repo):
    - `GROQ_API_KEY` = the Groq key from `~/workspace/zaky-env/groq.env`
      (read it at deploy time only; never paste it into chat or a file).
-   - `ADMIN_TOKEN` = `fWRj3OFlng4ppgN7ac-jjYU9rL58A0I-qanHOpCqpW0`
+   - `ADMIN_TOKEN` = `<set-in-Render-dashboard-only>`
    - Leave `DATABASE_URL` unset (SQLite default) and leave all
      WhatsApp/Meta variables unset — the website demo does not need them.
 4. Wait for the deploy to show **Live**, then verify:
@@ -35,7 +35,7 @@ agent / Karim in the browser:
    - `https://<service>.onrender.com/api/availability?service_id=2&date=2026-12-09`
      — returns slots.
    - `https://<service>.onrender.com/book` — booking page renders.
-   - Dashboard: `https://<service>.onrender.com/dashboard?token=fWRj3OFlng4ppgN7ac-jjYU9rL58A0I-qanHOpCqpW0`
+   - Dashboard: `https://<service>.onrender.com/dashboard?token=<set-in-Render-dashboard-only>`
 
 ## Redeploy
 
@@ -44,7 +44,7 @@ Locally: `cd ~/workspace/clinic-bot && git add -A && git commit -m "..." && git 
 
 ## Admin token
 
-- `ADMIN_TOKEN=fWRj3OFlng4ppgN7ac-jjYU9rL58A0I-qanHOpCqpW0`
+- `ADMIN_TOKEN=<set-in-Render-dashboard-only>`
 - Dashboard URL: `/dashboard?token=<token above>`. If the token is wrong or
   unset, the dashboard returns 403.
 
